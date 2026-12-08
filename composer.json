@@ -1,9 +1,9 @@
 {
-  "name": "antogkou/laravel-salesforce",
+  "name": "shankarg/laravel-salesforce",
   "authors": [
     {
-      "name": "Antonis Gkoutzamanis",
-      "email": "gkoutzamanis.a@gmail.com"
+      "name": "Shankar Prakash G",
+      "email": "Shankar.Prakash@pfizer.com"
     }
   ],
   "description": "A Laravel package for Salesforce API integration",
