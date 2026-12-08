@@ -46,6 +46,26 @@ beforeEach(function (): void {
     // Token faking moved to individual tests that need it
 });
 
+it('uses the configured grant type or defaults to password', function (?string $grantType, string $expectedGrantType): void {
+    if ($grantType !== 'missing') {
+        Config::set('salesforce.connections.default.grant_type', $grantType);
+    }
+
+    Http::fake([
+        'https://test.salesforce.com/services/oauth2/token' => Http::response(['access_token' => 'test-token']),
+        'https://test.salesforce.com/services/apexrest/test' => Http::response(['data' => 'success']),
+    ]);
+
+    app(ApexClient::class)->get('/test');
+
+    Http::assertSent(fn (Request $request): bool => $request->url() === 'https://test.salesforce.com/services/oauth2/token' &&
+        $request['grant_type'] === $expectedGrantType);
+})->with([
+    ['missing', 'password'],
+    [null, 'password'],
+    ['client_credentials', 'client_credentials'],
+]);
+
 it('can make request without optional app headers', function (): void {
     Config::set('salesforce.connections.default', array_merge(
         Config::get('salesforce.connections.default', []),

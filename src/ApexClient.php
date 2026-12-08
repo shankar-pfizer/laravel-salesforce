@@ -228,7 +228,7 @@ final class ApexClient
 
         try {
             $response = Http::asForm()->post($tokenUri, [
-                'grant_type' => $this->getConfig('grant_type'),
+                'grant_type' => $this->getConfig('grant_type') ?? 'password',
                 'client_id' => $this->getConfig('client_id'),
                 'client_secret' => $this->getConfig('client_secret'),
                 'username' => $this->getConfig('username'),

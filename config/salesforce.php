@@ -50,7 +50,7 @@ return [
             'username' => env('SALESFORCE_USERNAME'),
             'password' => env('SALESFORCE_PASSWORD'),
             'security_token' => env('SALESFORCE_SECURITY_TOKEN'),
-            'grant_type' => env('SALESFORCE_GRANT_TYPE'),
+            'grant_type' => env('SALESFORCE_GRANT_TYPE', 'password'),
 
             /*
             |--------------------------------------------------------------------------
