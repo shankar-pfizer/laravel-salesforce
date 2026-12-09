@@ -86,14 +86,22 @@ final class SalesforceServiceProvider extends ServiceProvider
             throw new RuntimeException("Salesforce connection [{$connection}] not configured.");
         }
 
+        $grantType = $config->get("salesforce.connections.{$connection}.grant_type") ?? 'password';
+
+        $grantKeys = match ($grantType) {
+            'password' => ['username', 'password', 'security_token'],
+            'client_credentials' => ['client_id', 'client_secret'],
+            default => throw new RuntimeException(sprintf(
+                'Unsupported Salesforce grant_type [%s] for connection [%s]. Supported types: password, client_credentials.',
+                $grantType,
+                $connection
+            )),
+        };
+
         $requiredKeys = [
             'apex_uri',
             'token_uri',
-            'client_id',
-            'client_secret',
-            'username',
-            'password',
-            'security_token',
+            ...$grantKeys,
         ];
 
         $missingKeys = array_filter($requiredKeys, fn (string $key): bool => empty($config->get("salesforce.connections.{$connection}.{$key}"))

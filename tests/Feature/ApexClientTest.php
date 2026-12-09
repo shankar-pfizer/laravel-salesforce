@@ -591,6 +591,34 @@ it('clears token cache when switching connections', function (): void {
     Http::assertSent(fn (Request $request): bool => str_contains($request->url(), '/oauth2/token')); // Should get new token for each connection switch
 });
 
+it('validates credentials required by the configured grant type', function (?string $grantType, array $unset, ?string $expectedError): void {
+    Config::set('salesforce.connections.default.grant_type', $grantType);
+    foreach ($unset as $key) {
+        Config::set("salesforce.connections.default.{$key}", null);
+    }
+
+    if ($expectedError === null) {
+        expect(app(ApexClient::class))->toBeInstanceOf(ApexClient::class);
+
+        return;
+    }
+
+    expect(fn () => app(ApexClient::class))->toThrow(RuntimeException::class, $expectedError);
+})->with([
+    'password flow with all credentials' => [null, [], null],
+    'password flow does not require client credentials' => ['password', ['client_id', 'client_secret'], null],
+    'password flow without username' => ['password', ['username'], 'Missing required Salesforce configuration keys for connection [default]: username'],
+    'client_credentials does not require username or password' => ['client_credentials', ['username', 'password', 'security_token'], null],
+    'client_credentials without client_secret' => ['client_credentials', ['client_secret'], 'Missing required Salesforce configuration keys for connection [default]: client_secret'],
+]);
+
+it('rejects unsupported grant types', function (): void {
+    Config::set('salesforce.connections.default.grant_type', 'authorization_code');
+
+    expect(fn () => app(ApexClient::class))
+        ->toThrow(RuntimeException::class, 'Unsupported Salesforce grant_type [authorization_code]');
+});
+
 afterEach(function (): void {
     Mockery::close();
 });
